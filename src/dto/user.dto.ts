@@ -9,8 +9,9 @@ export const createUserSchema = Joi.object({
             'string.min': 'Name must be at least 2 characters',
             'string.max': 'Name must not exceed 100 characters',
             'any.required': 'Name is required',
+            'string.empty': 'Name cannot be empty',
         }),
-    
+
     email: Joi.string()
         .email({ tlds: { allow: false } })
         .required()
@@ -18,7 +19,7 @@ export const createUserSchema = Joi.object({
             'string.email': 'Please provide a valid email address',
             'any.required': 'Email is required',
         }),
-    
+
     password: Joi.string()
         .min(8)
         .max(50)
@@ -26,15 +27,21 @@ export const createUserSchema = Joi.object({
         .required()
         .messages({
             'string.min': 'Password must be at least 8 characters',
+            'string.max': 'Password must not exceed 50 characters',
             'string.pattern.base': 'Password must contain at least one letter and one number',
             'any.required': 'Password is required',
         }),
-    
+
     age: Joi.number()
         .integer()
         .min(13)
         .max(120)
-        .optional(),
+        .optional()
+        .messages({
+            'number.base': 'Age must be a number',
+            'number.min': 'Age must be at least 13',
+            'number.max': 'Age must not exceed 120',
+        }),
 });
 
 export const updateUserSchema = Joi.object({
@@ -42,7 +49,7 @@ export const updateUserSchema = Joi.object({
     email: Joi.string().email({ tlds: { allow: false } }),
     age: Joi.number().integer().min(13).max(120),
     isActive: Joi.boolean(),
-}).min(1);
+}).min(1); // At least one field must be provided
 
 export const idParamSchema = Joi.object({
     id: Joi.number().integer().positive().required(),

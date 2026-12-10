@@ -10,10 +10,19 @@ export const AppDataSource = new DataSource({
     username: config.db.username,
     password: config.db.password,
     database: config.db.database,
+
+    // Entities
     entities: [User],
-    synchronize: false,
+
+    // Migrations (production-ready!)
+    synchronize: false,  // NEVER use in production
     migrations: [path.join(__dirname, '../migrations/*.{ts,js}')],
+
+    // Logging
     logging: config.isDev ? ['error', 'warn'] : ['error'],
+    logger: 'advanced-console',
+
+    // Connection pool
     extra: {
         connectionLimit: 10,
     },

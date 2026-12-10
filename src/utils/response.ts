@@ -9,6 +9,9 @@ interface PaginationMeta {
     hasPrevPage: boolean;
 }
 
+/**
+ * Standardized success response
+ */
 export const sendSuccess = (
     res: Response,
     data: any,
@@ -22,6 +25,9 @@ export const sendSuccess = (
     });
 };
 
+/**
+ * Created response (201)
+ */
 export const sendCreated = (
     res: Response,
     data: any,
@@ -30,10 +36,16 @@ export const sendCreated = (
     return sendSuccess(res, data, message, 201);
 };
 
+/**
+ * No content response (204)
+ */
 export const sendNoContent = (res: Response) => {
     return res.status(204).send();
 };
 
+/**
+ * Paginated response
+ */
 export const sendPaginated = (
     res: Response,
     data: any[],
@@ -46,6 +58,9 @@ export const sendPaginated = (
     });
 };
 
+/**
+ * Helper to create pagination metadata
+ */
 export const createPaginationMeta = (
     total: number,
     page: number,

@@ -6,9 +6,9 @@ const runSeeds = async () => {
     try {
         await AppDataSource.initialize();
         logger.info('Database connected for seeding');
-        
+
         await seedUsers();
-        
+
         logger.info('✅ All seeds completed');
         process.exit(0);
     } catch (error) {

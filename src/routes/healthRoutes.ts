@@ -10,11 +10,12 @@ healthRoutes.get('/', async (req, res) => {
         timestamp: Date.now(),
         database: 'unknown',
     };
-    
+
     try {
+        // Check database connection
         await AppDataSource.query('SELECT 1');
         healthCheck.database = 'connected';
-        
+
         res.status(200).json({
             success: true,
             data: healthCheck,
@@ -22,7 +23,7 @@ healthRoutes.get('/', async (req, res) => {
     } catch (error) {
         healthCheck.status = 'ERROR';
         healthCheck.database = 'disconnected';
-        
+
         res.status(503).json({
             success: false,
             data: healthCheck,

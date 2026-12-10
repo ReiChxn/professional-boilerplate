@@ -7,7 +7,7 @@ const logger = createLogger('Seeder');
 
 export const seedUsers = async () => {
     const userRepository = AppDataSource.getRepository(User);
-    
+
     const users = [
         {
             name: 'Admin User',
@@ -24,10 +24,10 @@ export const seedUsers = async () => {
     ];
 
     for (const userData of users) {
-        const existing = await userRepository.findOne({ 
-            where: { email: userData.email } 
+        const existing = await userRepository.findOne({
+            where: { email: userData.email },
         });
-        
+
         if (!existing) {
             await userRepository.save(userData);
             logger.info(`Seeded user: ${userData.email}`);
@@ -36,4 +36,3 @@ export const seedUsers = async () => {
         }
     }
 };
-
