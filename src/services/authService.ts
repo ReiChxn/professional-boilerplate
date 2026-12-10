@@ -3,12 +3,20 @@ import jwt, { SignOptions } from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
 import { AppDataSource } from '../config/data-source';
 import { User } from '../entities/User';
-import { UnauthorizedError } from '../utils/error';
+import { UnauthorizedError, ConflictError } from '../utils/error';
+import crypto from 'crypto'; 
+import { EmailService } from './emailService';
 import { config } from '../config/env';
 import { createLogger } from '../utils/logger';
 
 const logger = createLogger('AuthService');
 const userRepository = AppDataSource.getRepository(User);
+
+interface RegisterInput {
+    name: string;
+    email: string;
+    password: string;
+}
 
 interface LoginInput {
     email: string;
@@ -32,6 +40,57 @@ interface AuthResponse {
 
 export class AuthService {
 
+    static async register(input: RegisterInput) {
+        // Check if email already exists
+        const existing = await userRepository.findOne({
+            where: { email: input.email },
+        });
+
+        if (existing) {
+            throw new ConflictError('Email already registered');
+        }
+
+        // Hash password
+        const hashedPassword = await bcrypt.hash(input.password, 10);
+
+        // Generate verification token
+        const verificationToken = crypto
+            .randomBytes(32)
+            .toString('hex');
+
+        const verificationTokenExpiry = new Date(
+            Date.now() + 24 * 60 * 60 * 1000
+        );
+
+        // Create unverified user
+        const user = userRepository.create({
+            name: input.name,
+            email: input.email,
+            password: hashedPassword,
+            isVerified: false,
+            verificationToken,
+            verificationTokenExpiry,
+        });
+
+        await userRepository.save(user);
+
+        // Send verification email through Brevo
+        await EmailService.sendVerificationEmail(
+            input.email,
+            verificationToken
+        );
+
+        logger.info('User registered successfully', {
+            userId: user.id,
+        });
+
+        return {
+            message: 'Registration successful. Please check your email to verify your account.',
+            userId: user.id,
+        };
+    }
+
+
     // Login user and generate JWT token
     static async login(input: LoginInput): Promise<AuthResponse> {
         const { email, password } = input;
@@ -45,6 +104,7 @@ export class AuthService {
                 name: true,
                 password: true,
                 isActive: true,
+                isVerified: true,
             },
         });
 
@@ -70,6 +130,12 @@ export class AuthService {
             throw new UnauthorizedError('Invalid email or password');
         }
 
+        // Check if email is verified
+        if (!user.isVerified) {
+            throw new UnauthorizedError(
+                    'Please verify your email address before logging in.'
+            );
+        }
         // Generate JWT token
         const tokenPayload: TokenPayload = {
             userId: user.id,

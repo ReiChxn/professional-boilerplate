@@ -25,6 +25,13 @@ const envSchema = Joi.object({
     }),
     JWT_EXPIRES_IN: Joi.string().default('1d'),
 
+    // Email Configuration
+    SMTP_HOST: Joi.string().required(),
+    SMTP_PORT: Joi.number().default(587),
+    SMTP_USER: Joi.string().required(),
+    SMTP_PASS: Joi.string().required(),
+    EMAIL_FROM: Joi.string().email().required(),
+
     // Frontend URL for CORS
     FRONTEND_URL: Joi.string().uri().default('http://localhost:4200'),
 }).unknown(); // Allow other env vars
@@ -59,5 +66,13 @@ export const config = {
         expiresIn: env.JWT_EXPIRES_IN,
     },
 
+    email: {
+    host: env.SMTP_HOST,
+    port: env.SMTP_PORT,
+    user: env.SMTP_USER,
+    pass: env.SMTP_PASS,
+    from: env.EMAIL_FROM,
+    
+    },
     frontendUrl: env.FRONTEND_URL,
 };

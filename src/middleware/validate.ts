@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import Joi from 'joi';
-import { ValidationError } from '../utils/errors';
+import { ValidationError } from '../utils/error';
 
 type ValidationSource = 'body' | 'params' | 'query';
 
@@ -32,7 +32,16 @@ export const validate = (
         }
 
         // Replace request data with validated/sanitized version
+        if (source === 'query') {
+             Object.defineProperty(req, 'query', {
+            value: value,
+            writable: true,
+            configurable: true,
+        });
+    } else {
         req[source] = value;
-        next();
+}
+
+next();
     };
 };

@@ -1,3 +1,4 @@
+
 import {
     Entity,
     PrimaryGeneratedColumn,
@@ -8,29 +9,61 @@ import {
 } from 'typeorm';
 
 @Entity('users')
-@Index(['email'], { unique: true })
+@Index(['verificationToken'], { unique: true })
+@Index(['resetPasswordToken'], { unique: true })
 export class User {
     @PrimaryGeneratedColumn()
-    id: number;
+    id!: number;
 
     @Column({ length: 100 })
-    name: string;
+    name!: string;
 
     @Column({ length: 100, unique: true })
-    email: string;
+    email!: string;
 
     @Column({ length: 255, select: false })
-    password: string;
+    password!: string;
 
     @Column({ default: true })
-    isActive: boolean;
+    isActive!: boolean;
+
+    // NEW FIELDS FOR EMAIL VERIFICATION
+
+    @Column({ default: false })
+    isVerified!: boolean;
+
+    @Column({
+        type: 'varchar',
+        length: 255,
+        nullable: true,
+        select: false,
+    })
+    verificationToken!: string | null;
+
+    @Column({ type: 'datetime', nullable: true })
+    verificationTokenExpiry!: Date | null;
+
+    // NEW FIELDS FOR PASSWORD RESET
+
+    @Column({
+        type: 'varchar',
+        length: 255,
+        nullable: true,
+        select: false,
+    })
+    resetPasswordToken!: string | null;
+
+    @Column({ type: 'datetime', nullable: true })
+    resetPasswordExpiry!: Date | null;
+
+    // EXISTING FIELDS
 
     @Column({ type: 'int', nullable: true })
-    age: number | null;
+    age!: number | null;
 
     @CreateDateColumn()
-    createdAt: Date;
+    createdAt!: Date;
 
     @UpdateDateColumn()
-    updatedAt: Date;
+    updatedAt!: Date;
 }

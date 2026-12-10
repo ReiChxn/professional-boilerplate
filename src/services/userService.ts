@@ -1,6 +1,7 @@
+
 import { AppDataSource } from '../config/data-source';
 import { User } from '../entities/User';
-import { NotFoundError, ConflictError } from '../utils/errors';
+import { NotFoundError, ConflictError } from '../utils/error';
 import bcrypt from 'bcrypt';
 import { createLogger } from '../utils/logger';
 
@@ -23,8 +24,15 @@ export class UserService {
         const skip = (page - 1) * limit;
 
         return userRepository.findAndCount({
-            // @ts-ignore — document uses array syntax; TypeORM types in this version expect object syntax
-            select: ['id', 'name', 'email', 'isActive', 'age', 'createdAt', 'updatedAt'],
+            select: {
+                id: true,
+                name: true,
+                email: true,
+                age: true,
+                isActive: true,
+                createdAt: true,
+                updatedAt: true,
+            },
             order: { [sort]: order },
             skip,
             take: limit,
@@ -37,8 +45,15 @@ export class UserService {
     static async findById(id: number): Promise<User> {
         const user = await userRepository.findOne({
             where: { id },
-            // @ts-ignore — document uses array syntax; TypeORM types in this version expect object syntax
-            select: ['id', 'name', 'email', 'isActive', 'age', 'createdAt', 'updatedAt'],
+            select: {
+                id: true,
+                name: true,
+                email: true,
+                isActive: true,
+                age: true,
+                createdAt: true,
+                updatedAt: true,
+            },
         });
 
         if (!user) {
@@ -63,7 +78,9 @@ export class UserService {
         });
 
         if (existing) {
-            throw new ConflictError('A user with this email already exists');
+            throw new ConflictError(
+                'A user with this email already exists'
+            );
         }
 
         // Hash password
@@ -87,7 +104,9 @@ export class UserService {
      * Update user
      */
     static async update(id: number, data: Partial<User>): Promise<User> {
-        const user = await userRepository.findOne({ where: { id } });
+        const user = await userRepository.findOne({
+            where: { id },
+        });
 
         if (!user) {
             throw new NotFoundError('User', id);
@@ -100,7 +119,9 @@ export class UserService {
             });
 
             if (existing) {
-                throw new ConflictError('A user with this email already exists');
+                throw new ConflictError(
+                    'A user with this email already exists'
+                );
             }
         }
 
@@ -114,7 +135,9 @@ export class UserService {
      * Delete user
      */
     static async delete(id: number): Promise<void> {
-        const user = await userRepository.findOne({ where: { id } });
+        const user = await userRepository.findOne({
+            where: { id },
+        });
 
         if (!user) {
             throw new NotFoundError('User', id);
