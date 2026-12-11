@@ -1,5 +1,7 @@
-import 'reflect-metadata';  // MUST be first!
+
+import 'reflect-metadata'; // MUST be first!
 import express from 'express';
+import compression from 'compression';
 import { config } from './config/env';
 import { AppDataSource } from './config/data-source';
 import { logger } from './utils/logger';
@@ -32,7 +34,7 @@ app.use(helmetMiddleware);
 app.use(corsMiddleware);
 
 // 4. Body parsing
-app.use(express.json({ limit: '10kb' }));  // Limit body size
+app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: true }));
 
 // 5. Rate limiting
@@ -40,6 +42,9 @@ app.use('/api/', apiLimiter);
 
 // 6. Request logging
 app.use(requestLoggingMiddleware);
+
+// 7. Compression
+app.use(compression());
 
 // === ROUTES ===
 

@@ -109,10 +109,48 @@ export class VerificationService {
         token: string,
         newPassword: string
     ) {
-        const hashedPassword = await bcrypt.hash(newPassword, 10);
+        // Find user with a valid reset token
+        const user = await userRepository.findOne({
+            where: {
+                resetPasswordToken: token,
+                resetPasswordExpiry: MoreThan(new Date()),
+                isActive: true,
+            },
+            select: {
+                id: true,
+                password: true,
+            },
+        });
 
+        if (!user) {
+            throw new ValidationError(
+                'Invalid or expired password reset token'
+            );
+        }
+
+        // Prevent reuse of the current password
+        const isSamePassword = await bcrypt.compare(
+            newPassword,
+            user.password
+        );
+
+        if (isSamePassword) {
+            throw new ValidationError(
+                'New password must be different from your current password.'
+            );
+        }
+
+        // Hash the new password
+        const hashedPassword = await bcrypt.hash(
+            newPassword,
+            10
+        );
+
+        // Update password and invalidate reset token
         const result = await userRepository.update(
             {
+                id: user.id,
+                password: user.password,
                 resetPasswordToken: token,
                 resetPasswordExpiry: MoreThan(new Date()),
                 isActive: true,
@@ -130,6 +168,8 @@ export class VerificationService {
             );
         }
 
-        logger.info('Password reset successfully');
+        logger.info('Password reset successfully', {
+            userId: user.id,
+        });
     }
 }

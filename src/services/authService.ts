@@ -4,7 +4,7 @@ import bcrypt from 'bcrypt';
 import { AppDataSource } from '../config/data-source';
 import { User } from '../entities/User';
 import { UnauthorizedError, ConflictError } from '../utils/error';
-import crypto from 'crypto'; 
+import crypto from 'crypto';
 import { EmailService } from './emailService';
 import { config } from '../config/env';
 import { createLogger } from '../utils/logger';
@@ -35,6 +35,8 @@ interface AuthResponse {
         id: number;
         email: string;
         name: string;
+        isActive: boolean;
+        createdAt: Date;
     };
 }
 
@@ -90,7 +92,6 @@ export class AuthService {
         };
     }
 
-
     // Login user and generate JWT token
     static async login(input: LoginInput): Promise<AuthResponse> {
         const { email, password } = input;
@@ -105,6 +106,7 @@ export class AuthService {
                 password: true,
                 isActive: true,
                 isVerified: true,
+                createdAt: true,
             },
         });
 
@@ -133,9 +135,10 @@ export class AuthService {
         // Check if email is verified
         if (!user.isVerified) {
             throw new UnauthorizedError(
-                    'Please verify your email address before logging in.'
+                'Please verify your email address before logging in.'
             );
         }
+
         // Generate JWT token
         const tokenPayload: TokenPayload = {
             userId: user.id,
@@ -158,6 +161,8 @@ export class AuthService {
                 id: user.id,
                 email: user.email,
                 name: user.name,
+                isActive: user.isActive,
+                createdAt: user.createdAt,
             },
         };
     }

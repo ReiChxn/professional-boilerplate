@@ -1,3 +1,4 @@
+
 import helmet from 'helmet';
 import cors from 'cors';
 import rateLimit from 'express-rate-limit';
@@ -5,33 +6,49 @@ import { config } from '../config/env';
 
 /**
  * HTTP header security
- * Protects against: XSS, clickjacking, MIME sniffing, etc.
  */
 export const helmetMiddleware = helmet({
-    contentSecurityPolicy: config.isProd ? undefined : false, // Disable in dev
+    contentSecurityPolicy: config.isProd ? undefined : false,
     crossOriginEmbedderPolicy: false,
 });
 
 /**
- * CORS configuration
+ * CORS configuration for development and production
  */
 export const corsMiddleware = cors({
-    origin: config.frontendUrl,
+    origin: config.isProd
+        ? config.frontendUrl
+        : ['http://localhost:4200', 'http://localhost:3000'],
+
     credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+
+    methods: [
+        'GET',
+        'POST',
+        'PUT',
+        'PATCH',
+        'DELETE',
+        'OPTIONS',
+    ],
+
+    allowedHeaders: [
+        'Content-Type',
+        'Authorization',
+        'X-Requested-With',
+    ],
+
     exposedHeaders: ['X-Total-Count'],
 });
 
 /**
- * Rate limiting
- * Prevents brute force and DDoS attacks
+ * General API rate limiting
  */
 export const apiLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 100, // limit each IP to 100 requests per window
-    standardHeaders: true, // Return rate limit info in `RateLimit-*` headers
-    legacyHeaders: false,  // Disable `X-RateLimit-*` headers
+    windowMs: 15 * 60 * 1000,
+    max: 100,
+    standardHeaders: true,
+    legacyHeaders: false,
+
     message: {
         success: false,
         error: {
@@ -42,11 +59,12 @@ export const apiLimiter = rateLimit({
 });
 
 /**
- * Stricter limiter for auth endpoints
+ * Stricter limiter for authentication endpoints
  */
 export const authLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 5, // 5 login attempts per 15 minutes
+    max: 5,
+
     message: {
         success: false,
         error: {

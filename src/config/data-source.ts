@@ -1,3 +1,4 @@
+
 import { DataSource } from 'typeorm';
 import { config } from './env';
 import { User } from '../entities/User';
@@ -11,19 +12,30 @@ export const AppDataSource = new DataSource({
     password: config.db.password,
     database: config.db.database,
 
+    // SSL support for cloud databases
+    ssl: config.db.ssl
+        ? { rejectUnauthorized: true }
+        : undefined,
+
     // Entities
     entities: [User],
 
-    // Migrations (production-ready!)
-    synchronize: false,  // NEVER use in production
-    migrations: [path.join(__dirname, '../migrations/*.{ts,js}')],
+    // Migrations
+    // Never use synchronize in production
+    synchronize: false,
+    migrations: [
+        path.join(__dirname, '../migrations/*.{ts,js}')
+    ],
 
     // Logging
-    logging: config.isDev ? ['error', 'warn'] : ['error'],
+    logging: config.isDev
+        ? ['error', 'warn', 'info']
+        : ['error'],
+
     logger: 'advanced-console',
 
     // Connection pool
     extra: {
-        connectionLimit: 10,
+        connectionLimit: config.isProd ? 20 : 5,
     },
 });
