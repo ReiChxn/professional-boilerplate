@@ -37,7 +37,7 @@ export class EmailService {
         token: string
     ) {
         const verificationLink =
-            `${config.frontendUrl}/verify-email?token=${encodeURIComponent(token)}`;
+            `${config.frontendUrl}/auth/verify-email?token=${encodeURIComponent(token)}`;
 
         const html = `
             <div style="font-family: Arial; padding: 20px;">
@@ -80,7 +80,7 @@ export class EmailService {
         token: string
     ) {
         const resetLink =
-            `${config.frontendUrl}/reset-password?token=${encodeURIComponent(token)}`;
+            `${config.frontendUrl}/auth/reset-password?token=${encodeURIComponent(token)}`;
 
         const html = `
             <div style="font-family: Arial; padding: 20px;">
